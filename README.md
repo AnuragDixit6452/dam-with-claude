@@ -1,4 +1,4 @@
-# DAM Eccentric
+# DAM FullStack
 
 A full-stack Digital Asset Management system — upload, organise, search, and preview images, PDFs, and videos through a brutalist Neo-POP interface.
 
