@@ -1,0 +1,319 @@
+{
+  "info": {
+    "name": "DAM Eccentric — API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:4000" },
+    { "key": "asset_id", "value": "" },
+    { "key": "tag_id",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upload",
+      "item": [
+        {
+          "name": "Upload File (image)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file",        "type": "file",  "src": "" },
+                { "key": "description", "type": "text",  "value": "Hero banner image" },
+                { "key": "tags",        "type": "text",  "value": "brand-assets,marketing" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload File (PDF)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file",        "type": "file",  "src": "" },
+                { "key": "description", "type": "text",  "value": "Brand guidelines" },
+                { "key": "tags",        "type": "text",  "value": "documents,internal" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload — No File (expect 400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/upload",
+            "body": { "mode": "formdata", "formdata": [] }
+          }
+        },
+        {
+          "name": "Upload — Unsupported Type (expect 415)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/upload",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "description": "Attach a .txt or .exe file to trigger 415"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Serve File (inline preview)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/files/{{asset_id}}"
+          }
+        },
+        {
+          "name": "Download File (attachment)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/files/{{asset_id}}?download=true",
+              "query": [{ "key": "download", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GraphQL — Assets",
+      "item": [
+        {
+          "name": "List Assets (default)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ assets { totalCount pageInfo { hasNextPage endCursor } edges { cursor node { id filename fileType size uploadedAt tags { name label } } } } }\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Filter by fileType",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ListImages($filter: AssetFilterInput) { assets(filter: $filter, first: 10) { edges { node { id filename fileType } } totalCount } }\",\n  \"variables\": { \"filter\": { \"fileType\": [\"IMAGE\"] } }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Full-text Search",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Search($filter: AssetFilterInput) { assets(filter: $filter) { edges { node { id filename description } } totalCount } }\",\n  \"variables\": { \"filter\": { \"search\": \"hero\" } }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Filter by Tags",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query ByTag($filter: AssetFilterInput) { assets(filter: $filter) { edges { node { id filename tags { name } } } } }\",\n  \"variables\": { \"filter\": { \"tags\": [\"brand-assets\"] } }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Date Range",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query DateRange($filter: AssetFilterInput) { assets(filter: $filter) { edges { node { id filename uploadedAt } } totalCount } }\",\n  \"variables\": { \"filter\": { \"uploadedAfter\": \"2024-01-01T00:00:00Z\", \"uploadedBefore\": \"2026-12-31T23:59:59Z\" } }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Cursor Pagination",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Page($after: String) { assets(first: 5, after: $after) { edges { cursor node { id filename } } pageInfo { hasNextPage endCursor } } }\",\n  \"variables\": { \"after\": null }\n}",
+              "description": "Copy endCursor from first response into 'after' variable for next page"
+            }
+          }
+        },
+        {
+          "name": "List Assets — Sort by Size DESC",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Sorted($orderBy: AssetOrderBy) { assets(orderBy: $orderBy, first: 10) { edges { node { id filename size } } } }\",\n  \"variables\": { \"orderBy\": \"SIZE_DESC\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Single Asset",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query GetAsset($id: ID!) { asset(id: $id) { id filename publicUrl mimeType fileType size width height duration description uploadedAt updatedAt tags { id name label } } }\",\n  \"variables\": { \"id\": \"{{asset_id}}\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Asset (description + tags)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation UpdateAsset($id: ID!, $input: UpdateAssetInput!) { updateAsset(id: $id, input: $input) { id description tags { name label } } }\",\n  \"variables\": { \"id\": \"{{asset_id}}\", \"input\": { \"description\": \"Updated via Postman\", \"tags\": [\"marketing\"] } }\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Asset — Clear All Tags",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation ClearTags($id: ID!, $input: UpdateAssetInput!) { updateAsset(id: $id, input: $input) { id tags { name } } }\",\n  \"variables\": { \"id\": \"{{asset_id}}\", \"input\": { \"tags\": [] } }\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Tag to Asset",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation AddTag($assetId: ID!, $tagId: ID!) { addTagToAsset(assetId: $assetId, tagId: $tagId) { id tags { name } } }\",\n  \"variables\": { \"assetId\": \"{{asset_id}}\", \"tagId\": \"{{tag_id}}\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove Tag from Asset",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation RemoveTag($assetId: ID!, $tagId: ID!) { removeTagFromAsset(assetId: $assetId, tagId: $tagId) { id tags { name } } }\",\n  \"variables\": { \"assetId\": \"{{asset_id}}\", \"tagId\": \"{{tag_id}}\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Asset (soft-delete)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation DeleteAsset($id: ID!) { deleteAsset(id: $id) }\",\n  \"variables\": { \"id\": \"{{asset_id}}\" }\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GraphQL — Tags",
+      "item": [
+        {
+          "name": "List All Tags",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ tags { id name label assetCount } }\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Tag Suggestions (autocomplete)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"query Suggest($q: String!) { tagSuggestions(query: $q, limit: 5) { id name label assetCount } }\",\n  \"variables\": { \"q\": \"brand\" }\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Tag",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation CreateTag($input: CreateTagInput!) { createTag(input: $input) { id name label assetCount } }\",\n  \"variables\": { \"input\": { \"label\": \"New Campaign\" } }\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Tag",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/graphql",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"mutation DeleteTag($id: ID!) { deleteTag(id: $id) }\",\n  \"variables\": { \"id\": \"{{tag_id}}\" }\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

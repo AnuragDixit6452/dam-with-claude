@@ -1,0 +1,68 @@
+// ADR: storagePath is internal (implementation-specific relative path).
+//      publicUrl is what the client uses. Decoupled so an S3 migration only
+//      changes the publicUrl format without touching business logic.
+//
+// ADR: Soft delete via deletedAt. Assets are never hard-deleted from the DB,
+//      enabling recovery and providing an audit trail for compliance.
+//
+// ADR: Tag name is a slug ("brand-assets"), label is display text ("Brand Assets").
+//      Prevents duplicate/case-variant tags polluting the namespace.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Asset {
+  id          String    @id @default(cuid())
+  filename    String
+  storagePath String
+  publicUrl   String
+  mimeType    String
+  fileType    FileType
+  size        Int
+  width       Int?
+  height      Int?
+  duration    Float?
+  description String?
+  deletedAt   DateTime?
+  uploadedAt  DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  tags        AssetTag[]
+
+  @@index([fileType])
+  @@index([uploadedAt])
+  @@index([deletedAt])
+  @@map("assets")
+}
+
+model Tag {
+  id     String     @id @default(cuid())
+  name   String     @unique
+  label  String
+  assets AssetTag[]
+
+  @@map("tags")
+}
+
+// ADR: Cascade delete on AssetTag ensures tag join records are cleaned up
+//      automatically when either the asset or the tag is removed.
+model AssetTag {
+  assetId String
+  tagId   String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  tag     Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, tagId])
+  @@map("asset_tags")
+}
+
+enum FileType {
+  IMAGE
+  PDF
+  VIDEO
+}

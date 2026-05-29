@@ -1,0 +1,18 @@
+node_modules/
+.env
+*.log
+coverage/
+
+# Runtime upload storage — directories are committed via .gitkeep, contents are not
+uploads/images/*
+uploads/pdfs/*
+uploads/videos/*
+uploads/tmp/*
+!uploads/**/.gitkeep
+
+# Prisma generated client
+.prisma/
+
+# OS
+.DS_Store
+Thumbs.db

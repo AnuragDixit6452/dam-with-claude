@@ -1,0 +1,11 @@
+/** Canonical error codes used across REST responses and GraphQL error extensions */
+export const ERROR_CODES = {
+  NOT_FOUND:             'NOT_FOUND',
+  VALIDATION_ERROR:      'VALIDATION_ERROR',
+  UNSUPPORTED_FILE_TYPE: 'UNSUPPORTED_FILE_TYPE',
+  FILE_TOO_LARGE:        'FILE_TOO_LARGE',
+  CONFLICT:              'CONFLICT',
+  STORAGE_FAILURE:       'STORAGE_FAILURE',
+  UPLOAD_LIMIT_EXCEEDED: 'UPLOAD_LIMIT_EXCEEDED',
+  INTERNAL_ERROR:        'INTERNAL_ERROR',
+};

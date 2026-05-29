@@ -1,0 +1,98 @@
+/* ─── Neo-POP Design Tokens ───────────────────────────────────────────────── */
+/* Light mode */
+:root {
+  --color-bg-primary:    #FFFFFF;
+  --color-bg-secondary:  #F5F5F5;
+  --color-bg-card:       #FFFFFF;
+  --color-border:        #0A0A0A;
+  --color-text-primary:  #0A0A0A;
+  --color-text-secondary:#555555;
+  --color-text-meta:     #888888;
+
+  /* Accents — identical in both modes (high saturation is the point) */
+  --color-cyan:    #00D4FF;
+  --color-lime:    #CCFF00;
+  --color-magenta: #FF00E5;
+  --color-orange:  #FF6B00;
+  --color-neon:    #00C853;
+  --color-red:     #FF1744;
+
+  /* Type-specific badge/shadow colors */
+  --color-type-image: #00D4FF;
+  --color-type-pdf:   #CCFF00;
+  --color-type-video: #FF00E5;
+
+  /* Shadows — solid offset, NO blur (Neo-POP rule) */
+  --shadow-card:    4px 4px 0px var(--color-border);
+  --shadow-card-lg: 8px 8px 0px var(--color-border);
+  --shadow-button:  3px 3px 0px var(--color-border);
+  --shadow-active:  1px 1px 0px var(--color-border);
+
+  /* Borders */
+  --border-width: 2px;
+  --border-width-thick: 4px;
+
+  /* Radius — intentionally small (brutalist) */
+  --radius: 0px;
+  --radius-sm: 2px;
+}
+
+/* Dark mode — toggled via .dark on <html> */
+:root.dark {
+  --color-bg-primary:    #0A0A0A;
+  --color-bg-secondary:  #141414;
+  --color-bg-card:       #1A1A1A;
+  --color-border:        #FFFFFF;
+  --color-text-primary:  #FFFFFF;
+  --color-text-secondary:#AAAAAA;
+  --color-text-meta:     #666666;
+
+  --shadow-card:    4px 4px 0px var(--color-border);
+  --shadow-card-lg: 8px 8px 0px var(--color-border);
+  --shadow-button:  3px 3px 0px var(--color-border);
+  --shadow-active:  1px 1px 0px var(--color-border);
+}
+
+/* ─── Base reset ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Custom scrollbar — Neo-POP aesthetic */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+  border-left: 2px solid var(--color-border);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-cyan);
+  border: 2px solid var(--color-border);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-lime); }
+
+::selection { background: var(--color-cyan); color: #000; }
+
+/* ─── Marching ants animation (DropZone drag-over) ───────────────────────── */
+@keyframes march {
+  to { stroke-dashoffset: -20; }
+}
+
+/* ─── Neon pulse (upload progress) ───────────────────────────────────────── */
+@keyframes neonPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); }
+}
+
+/* ─── Toast slide-in ─────────────────────────────────────────────────────── */
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}

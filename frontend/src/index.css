@@ -1,0 +1,6 @@
+/* Tokens must come first — @import before any rules is the CSS spec requirement */
+@import './design-system/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
