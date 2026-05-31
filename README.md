@@ -423,24 +423,26 @@ All UI components follow a **Neo-POP / New Brutalism** visual language:
 
 ### Backend
 
+> **First-time setup:** the app will not start without a `.env` file. Copy the example and fill in your database URL before anything else.
+
 ```bash
 cd backend
 
-# Install dependencies
+# 1. Copy environment template — required before any other step
+cp .env.example .env
+# Open .env and set DATABASE_URL to your PostgreSQL instance
+
+# 2. Install dependencies
 npm install
 
-# Configure environment
-cp .env.example .env
-# Edit .env — set DATABASE_URL to your PostgreSQL instance
-
-# Generate Prisma client + apply schema
+# 3. Generate Prisma client + apply schema
 npm run db:generate
 npm run db:push         # or: npm run db:migrate
 
-# Seed with 30 sample assets + 10 tags
+# 4. Seed with 30 sample assets + 10 tags
 npm run db:seed
 
-# Start development server (--watch hot reload)
+# 5. Start development server (--watch hot reload)
 npm run dev
 ```
 
@@ -448,11 +450,11 @@ Backend runs at `http://localhost:4000`
 GraphiQL IDE at `http://localhost:4000/graphql`  
 Health check at `http://localhost:4000/api/health`
 
-**Key environment variables:**
+**Key environment variables (`backend/.env.example`):**
 
 | Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | — | PostgreSQL connection string |
+| `DATABASE_URL` | — | PostgreSQL connection string — **must be set** |
 | `STORAGE_PROVIDER` | `local` | Storage backend (`local` only today; `s3` slot prepared) |
 | `UPLOAD_DIR` | `./uploads` | Root directory for local file storage |
 | `MAX_FILE_SIZE_MB` | `100` | Per-file size cap |
@@ -462,18 +464,21 @@ Health check at `http://localhost:4000/api/health`
 
 ### Frontend
 
+> **First-time setup:** copy the environment template so Vite knows where the backend is running.
+
 ```bash
 cd frontend
 
-# Install dependencies
+# 1. Copy environment template — required before starting
+cp .env.example .env
+# Default values point to the local backend (no edits needed for local dev):
+#   VITE_API_URL=http://localhost:4000/api
+#   VITE_GRAPHQL_URL=http://localhost:4000/graphql
+
+# 2. Install dependencies
 npm install
 
-# Configure environment
-cp .env.example .env
-# VITE_API_URL=http://localhost:4000/api
-# VITE_GRAPHQL_URL=http://localhost:4000/graphql
-
-# Start dev server
+# 3. Start dev server
 npm run dev
 ```
 
